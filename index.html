@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pietų Sala — Namų virtuvės pietūs Kaune</title>
+    <meta name="description" content="Pietų Sala — kasdien šviežiai gaminami namų virtuvės pietūs PC Taubūčiai, Kaunas. Skanūs, šilti, kaip namie.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,400;1,9..144,500&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        forest: '#2D5A47',
+                        'forest-deep': '#1E3D30',
+                        'forest-light': '#3A7A5E',
+                        terra: '#C4704B',
+                        'terra-light': '#D4906E',
+                        'terra-dark': '#A85A3A',
+                        cream: '#FAF6F1',
+                        'cream-dark': '#F0E8DD',
+                        'warm-beige': '#E8DFD3',
+                        bark: '#2A2A28',
+                        'bark-light': '#5A5A55',
+                    },
+                    fontFamily: {
+                        display: ['Fraunces', 'Georgia', 'serif'],
+                        body: ['Work Sans', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* ── Grain Overlay ── */
+        .grain::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0.028;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
+
+        /* ── Shadows ── */
+        .shadow-card {
+            box-shadow:
+                0 1px 3px rgba(45, 90, 71, 0.06),
+                0 6px 16px rgba(45, 90, 71, 0.08),
+                0 12px 32px rgba(45, 90, 71, 0.04);
+        }
+        .shadow-card-hover {
+            box-shadow:
+                0 2px 6px rgba(45, 90, 71, 0.08),
+                0 12px 28px rgba(45, 90, 71, 0.12),
+                0 20px 48px rgba(45, 90, 71, 0.06);
+        }
+        .shadow-nav {
+            box-shadow: 0 1px 0 rgba(45, 90, 71, 0.06), 0 4px 16px rgba(45, 90, 71, 0.04);
+        }
+
+        /* ── Scroll Reveal ── */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.8s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .reveal.active, .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-40px);
+            transition: opacity 0.8s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .reveal-left.active, .reveal-left.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(40px);
+            transition: opacity 0.8s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .reveal-right.active, .reveal-right.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .stagger-1 { transition-delay: 0.05s; }
+        .stagger-2 { transition-delay: 0.12s; }
+        .stagger-3 { transition-delay: 0.19s; }
+        .stagger-4 { transition-delay: 0.26s; }
+        .stagger-5 { transition-delay: 0.33s; }
+        .stagger-6 { transition-delay: 0.40s; }
+
+        /* ── Island Blob Shapes ── */
+        .blob-1 {
+            border-radius: 62% 38% 46% 54% / 60% 44% 56% 40%;
+        }
+        .blob-2 {
+            border-radius: 45% 55% 62% 38% / 53% 40% 60% 47%;
+        }
+
+        /* ── Nav link underline ── */
+        .nav-link {
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #C4704B;
+            border-radius: 1px;
+            transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* ── Button hover/active states ── */
+        .btn-primary {
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        opacity 0.2s ease;
+        }
+        .btn-primary:hover {
+            transform: scale(1.04);
+        }
+        .btn-primary:active {
+            transform: scale(0.97);
+        }
+        .btn-primary:focus-visible {
+            outline: 2px solid #C4704B;
+            outline-offset: 3px;
+        }
+
+        .btn-outline {
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        background-color 0.25s ease,
+                        color 0.25s ease;
+        }
+        .btn-outline:hover {
+            transform: scale(1.04);
+            background-color: #2D5A47;
+            color: #FAF6F1;
+        }
+        .btn-outline:active {
+            transform: scale(0.97);
+        }
+        .btn-outline:focus-visible {
+            outline: 2px solid #2D5A47;
+            outline-offset: 3px;
+        }
+
+        /* ── Menu card hover ── */
+        .menu-card {
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        box-shadow 0.4s ease;
+        }
+        .menu-card:hover {
+            transform: translateY(-6px);
+        }
+
+        /* ── Image overlay ── */
+        .img-overlay {
+            position: relative;
+            overflow: hidden;
+        }
+        .img-overlay::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(30, 61, 48, 0.55) 0%, rgba(30, 61, 48, 0.0) 50%);
+            pointer-events: none;
+        }
+        .img-overlay .color-layer {
+            position: absolute;
+            inset: 0;
+            background: #2D5A47;
+            mix-blend-mode: multiply;
+            opacity: 0.08;
+            pointer-events: none;
+        }
+        .img-overlay img {
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .img-overlay:hover img {
+            transform: scale(1.05);
+        }
+
+        /* ── Decorative line ── */
+        .deco-line {
+            width: 48px;
+            height: 3px;
+            background: linear-gradient(90deg, #C4704B, #D4906E);
+            border-radius: 2px;
+        }
+
+        /* ── Lang toggle ── */
+        .lang-btn {
+            transition: color 0.2s ease, opacity 0.2s ease;
+        }
+        .lang-btn.active-lang {
+            color: #C4704B;
+            font-weight: 600;
+        }
+        .lang-btn:not(.active-lang) {
+            opacity: 0.5;
+        }
+        .lang-btn:hover {
+            opacity: 1;
+        }
+        .lang-btn:focus-visible {
+            outline: 2px solid #C4704B;
+            outline-offset: 2px;
+        }
+
+        /* ── Mobile menu ── */
+        .mobile-menu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        opacity 0.3s ease;
+            opacity: 0;
+        }
+        .mobile-menu.open {
+            max-height: 320px;
+            opacity: 1;
+        }
+
+        /* ── Floating animation ── */
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(2deg); }
+        }
+        .float-anim {
+            animation: float 6s ease-in-out infinite;
+        }
+        .float-anim-delayed {
+            animation: float 7s ease-in-out 1.5s infinite;
+        }
+
+        /* ── Scroll indicator bounce ── */
+        @keyframes bounce-down {
+            0%, 100% { transform: translateY(0); opacity: 0.6; }
+            50% { transform: translateY(8px); opacity: 1; }
+        }
+        .bounce-down {
+            animation: bounce-down 2s ease-in-out infinite;
+        }
+
+        /* ── Smooth scroll ── */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* ── Selection color ── */
+        ::selection {
+            background: rgba(196, 112, 75, 0.2);
+            color: #2A2A28;
+        }
+    </style>
+</head>
+<body class="grain bg-cream text-bark font-body antialiased">
+
+    <!-- ═══════════════ NAVIGATION ═══════════════ -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 bg-cream/90 backdrop-blur-md shadow-nav">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20">
+                <!-- Logo -->
+                <a href="#" class="flex items-center gap-3 group" aria-label="Pietų Sala — Pradžia">
+                    <div class="w-9 h-9 md:w-10 md:h-10 bg-forest rounded-full flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" class="text-cream">
+                            <path d="M12 3C7 3 3 7.5 3 11c0 2.5 1.5 4.5 4 5.5.5 2.5 2.5 4.5 5 4.5s4.5-2 5-4.5c2.5-1 4-3 4-5.5 0-3.5-4-8-9-8z" fill="currentColor" opacity="0.9"/>
+                            <path d="M12 8v6M9 11h6" stroke="#2D5A47" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <span class="font-display text-lg md:text-xl font-semibold text-forest-deep tracking-tight">Pietų Sala</span>
+                </a>
+
+                <!-- Desktop Nav -->
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#about" class="nav-link font-body text-sm font-medium text-bark-light hover:text-bark tracking-wide uppercase" data-lt="Apie mus" data-en="About">Apie mus</a>
+                    <a href="#menu" class="nav-link font-body text-sm font-medium text-bark-light hover:text-bark tracking-wide uppercase" data-lt="Meniu" data-en="Menu">Meniu</a>
+                    <a href="#location" class="nav-link font-body text-sm font-medium text-bark-light hover:text-bark tracking-wide uppercase" data-lt="Kontaktai" data-en="Contact">Kontaktai</a>
+
+                    <!-- Language Toggle -->
+                    <div class="flex items-center gap-1 ml-2 border-l border-warm-beige pl-4">
+                        <button class="lang-btn active-lang text-xs font-body uppercase tracking-widest px-1.5 py-1" data-lang="lt" aria-label="Lietuvių kalba">LT</button>
+                        <span class="text-warm-beige text-xs">/</span>
+                        <button class="lang-btn text-xs font-body uppercase tracking-widest px-1.5 py-1" data-lang="en" aria-label="English language">EN</button>
+                    </div>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button id="menu-toggle" class="md:hidden p-2 text-bark hover:text-forest transition-colors" aria-label="Atidaryti meniu" aria-expanded="false">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="4" y1="7" x2="20" y2="7" class="origin-center transition-transform duration-300" id="line1"/>
+                        <line x1="4" y1="12" x2="20" y2="12" class="transition-opacity duration-300" id="line2"/>
+                        <line x1="4" y1="17" x2="20" y2="17" class="origin-center transition-transform duration-300" id="line3"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="mobile-menu md:hidden">
+                <div class="py-4 border-t border-warm-beige flex flex-col gap-3">
+                    <a href="#about" class="font-body text-sm font-medium text-bark-light hover:text-bark tracking-wide uppercase py-2" data-lt="Apie mus" data-en="About">Apie mus</a>
+                    <a href="#menu" class="font-body text-sm font-medium text-bark-light hover:text-bark tracking-wide uppercase py-2" data-lt="Meniu" data-en="Menu">Meniu</a>
+                    <a href="#location" class="font-body text-sm font-medium text-bark-light hover:text-bark tracking-wide uppercase py-2" data-lt="Kontaktai" data-en="Contact">Kontaktai</a>
+                    <div class="flex items-center gap-2 pt-2 border-t border-warm-beige mt-1">
+                        <button class="lang-btn active-lang text-xs font-body uppercase tracking-widest px-2 py-1" data-lang="lt">LT</button>
+                        <span class="text-warm-beige text-xs">/</span>
+                        <button class="lang-btn text-xs font-body uppercase tracking-widest px-2 py-1" data-lang="en">EN</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+
+    <!-- ═══════════════ HERO ═══════════════ -->
+    <section class="relative min-h-[85vh] flex items-center overflow-hidden pt-20">
+        <!-- Background blobs -->
+        <div class="absolute top-16 right-[-8%] w-[420px] h-[420px] bg-forest/[0.04] blob-1 float-anim pointer-events-none"></div>
+        <div class="absolute bottom-20 left-[-5%] w-[300px] h-[300px] bg-terra/[0.06] blob-2 float-anim-delayed pointer-events-none"></div>
+        <div class="absolute top-1/3 left-1/2 w-[200px] h-[200px] bg-warm-beige/50 blob-1 pointer-events-none hidden lg:block"></div>
+
+        <div class="max-w-6xl mx-auto px-5 sm:px-8 w-full">
+            <div class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+                <!-- Text Content -->
+                <div class="order-2 lg:order-1">
+                    <div class="reveal stagger-1">
+                        <p class="font-body text-sm font-medium text-terra uppercase tracking-[0.2em] mb-4" data-lt="Namų virtuvės pietūs" data-en="Home-cooked lunch">Namų virtuvės pietūs</p>
+                    </div>
+                    <h1 class="reveal stagger-2 font-display text-5xl sm:text-6xl lg:text-7xl font-700 text-forest-deep leading-[1.05] tracking-[-0.03em] mb-6">
+                        <span data-lt="Skanu kaip" data-en="Tastes like">Skanu kaip</span><br>
+                        <span class="text-terra italic" data-lt="namie" data-en="home">namie</span>
+                    </h1>
+                    <p class="reveal stagger-3 font-body text-base sm:text-lg text-bark-light leading-[1.7] max-w-md mb-8" data-lt="Kasdien šviežiai gaminami pietūs iš natūralių produktų. Jokių pusfabrikačių — tik tikras namų maistas, kaip darytų jūsų mama." data-en="Freshly prepared lunch every day from natural ingredients. No semi-finished products — just real home cooking, like your mom would make.">Kasdien šviežiai gaminami pietūs iš natūralių produktų. Jokių pusfabrikačių — tik tikras namų maistas, kaip darytų jūsų mama.</p>
+                    <div class="reveal stagger-4 flex flex-wrap gap-4">
+                        <a href="#menu" class="btn-primary inline-flex items-center gap-2 bg-forest text-cream font-body text-sm font-medium tracking-wide uppercase px-7 py-3.5 rounded-full">
+                            <span data-lt="Žiūrėti meniu" data-en="View menu">Žiūrėti meniu</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        </a>
+                        <a href="#location" class="btn-outline inline-flex items-center gap-2 border-2 border-forest text-forest font-body text-sm font-medium tracking-wide uppercase px-7 py-3.5 rounded-full">
+                            <span data-lt="Kaip mus rasti" data-en="Find us">Kaip mus rasti</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Hero Image -->
+                <div class="order-1 lg:order-2 reveal stagger-2">
+                    <div class="relative">
+                        <div class="absolute inset-0 bg-forest/10 blob-1 scale-110 -z-10"></div>
+                        <div class="img-overlay rounded-3xl blob-2 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1547592180-85f173990554?w=640&h=520&fit=crop&crop=center" alt="Pietų Sala — namų virtuvės patiekalai" class="w-full h-[320px] sm:h-[420px] lg:h-[480px] object-cover">
+                            <div class="color-layer"></div>
+                        </div>
+                        <!-- Floating badge -->
+                        <div class="absolute -bottom-4 -left-4 sm:bottom-4 sm:left-4 bg-cream shadow-card rounded-2xl px-5 py-4 flex items-center gap-3 float-anim">
+                            <div class="w-10 h-10 bg-terra/10 rounded-full flex items-center justify-center">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" class="text-terra">
+                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="currentColor"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="font-display text-lg font-semibold text-forest-deep leading-tight">4.8</p>
+                                <p class="font-body text-xs text-bark-light" data-lt="Google vertinimas" data-en="Google rating">Google vertinimas</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scroll indicator -->
+        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 bounce-down hidden md:block">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2D5A47" stroke-width="2" stroke-linecap="round" opacity="0.4">
+                <path d="M12 5v14M5 12l7 7 7-7"/>
+            </svg>
+        </div>
+    </section>
+
+
+    <!-- ═══════════════ ABOUT ═══════════════ -->
+    <section id="about" class="py-20 sm:py-28 relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-[350px] h-[350px] bg-terra/[0.03] blob-2 pointer-events-none"></div>
+
+        <div class="max-w-6xl mx-auto px-5 sm:px-8">
+            <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+                <!-- Image Side -->
+                <div class="reveal-left">
+                    <div class="img-overlay rounded-3xl overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=580&h=480&fit=crop&crop=center" alt="Pietų Sala virtuvė" class="w-full h-[320px] sm:h-[440px] object-cover">
+                        <div class="color-layer"></div>
+                    </div>
+                </div>
+
+                <!-- Text Side -->
+                <div>
+                    <div class="reveal stagger-1">
+                        <div class="deco-line mb-6"></div>
+                    </div>
+                    <h2 class="reveal stagger-2 font-display text-3xl sm:text-4xl lg:text-5xl font-700 text-forest-deep leading-[1.1] tracking-[-0.02em] mb-6" data-lt="Jūsų pietų sala miesto širdyje" data-en="Your lunch island in the heart of the city">Jūsų pietų sala<br>miesto širdyje</h2>
+                    <p class="reveal stagger-3 font-body text-base text-bark-light leading-[1.7] mb-5" data-lt="Pietų Sala — tai vieta, kur kiekvieną dieną rasite šviežiai paruoštus naminius pietus. Gaminame iš natūralių, vietinių produktų, be jokių pusfabrikačių ar konservantų." data-en="Pietų Sala is a place where every day you'll find freshly prepared home-cooked lunch. We cook from natural, local ingredients, without any semi-finished products or preservatives.">Pietų Sala — tai vieta, kur kiekvieną dieną rasite šviežiai paruoštus naminius pietus. Gaminame iš natūralių, vietinių produktų, be jokių pusfabrikačių ar konservantų.</p>
+                    <p class="reveal stagger-4 font-body text-base text-bark-light leading-[1.7] mb-8" data-lt="Mūsų meniu keičiasi kasdien — visada rasite ką nors naujo ir skanaus. Pasirinkite iš daugiau nei 10 skirtingų garnyrų ir sukurkite savo tobulą pietų lėkštę." data-en="Our menu changes daily — you'll always find something new and delicious. Choose from more than 10 different side dishes and create your perfect lunch plate.">Mūsų meniu keičiasi kasdien — visada rasite ką nors naujo ir skanaus. Pasirinkite iš daugiau nei 10 skirtingų garnyrų ir sukurkite savo tobulą pietų lėkštę.</p>
+
+                    <!-- Stats -->
+                    <div class="reveal stagger-5 grid grid-cols-3 gap-6">
+                        <div>
+                            <p class="font-display text-3xl sm:text-4xl font-700 text-terra">10+</p>
+                            <p class="font-body text-xs sm:text-sm text-bark-light mt-1" data-lt="garnyrų kasdien" data-en="sides daily">garnyrų kasdien</p>
+                        </div>
+                        <div>
+                            <p class="font-display text-3xl sm:text-4xl font-700 text-terra">100%</p>
+                            <p class="font-body text-xs sm:text-sm text-bark-light mt-1" data-lt="natūralūs produktai" data-en="natural products">natūralūs produktai</p>
+                        </div>
+                        <div>
+                            <p class="font-display text-3xl sm:text-4xl font-700 text-terra">€5–10</p>
+                            <p class="font-body text-xs sm:text-sm text-bark-light mt-1" data-lt="vidutinė kaina" data-en="average price">vidutinė kaina</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ═══════════════ MENU HIGHLIGHTS ═══════════════ -->
+    <section id="menu" class="py-20 sm:py-28 bg-forest-deep relative overflow-hidden">
+        <!-- Background texture -->
+        <div class="absolute inset-0 opacity-[0.03]" style="background-image: radial-gradient(circle at 20% 30%, rgba(255,255,255,0.15) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(196,112,75,0.1) 0%, transparent 50%);"></div>
+
+        <div class="max-w-6xl mx-auto px-5 sm:px-8 relative z-10">
+            <!-- Section Header -->
+            <div class="text-center mb-14 sm:mb-16">
+                <div class="reveal stagger-1">
+                    <p class="font-body text-sm font-medium text-terra-light uppercase tracking-[0.2em] mb-4" data-lt="Ką šiandien valgome?" data-en="What's for lunch today?">Ką šiandien valgome?</p>
+                </div>
+                <h2 class="reveal stagger-2 font-display text-3xl sm:text-4xl lg:text-5xl font-700 text-cream leading-[1.1] tracking-[-0.02em] mb-4" data-lt="Mūsų meniu" data-en="Our menu">Mūsų meniu</h2>
+                <p class="reveal stagger-3 font-body text-base text-cream/60 max-w-lg mx-auto leading-[1.7]" data-lt="Meniu keičiasi kiekvieną dieną. Čia — mėgstamiausi patiekalai, kurie dažnai grįžta į stalą." data-en="The menu changes every day. Here are favorite dishes that often return to the table.">Meniu keičiasi kiekvieną dieną. Čia — mėgstamiausi patiekalai, kurie dažnai grįžta į stalą.</p>
+            </div>
+
+            <!-- Menu Grid -->
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+
+                <!-- Card 1: Soup -->
+                <div class="reveal stagger-1 menu-card bg-cream/[0.09] backdrop-blur-sm border border-cream/[0.10] rounded-2xl overflow-hidden shadow-card hover:shadow-card-hover">
+                    <div class="img-overlay h-48">
+                        <img src="https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400&h=240&fit=crop&crop=center" alt="Burokėlių sriuba" class="w-full h-full object-cover">
+                        <div class="color-layer"></div>
+                    </div>
+                    <div class="p-5 sm:p-6">
+                        <div class="flex items-baseline justify-between mb-2">
+                            <h3 class="font-display text-xl font-600 text-cream" data-lt="Burokėlių sriuba" data-en="Beetroot soup">Burokėlių sriuba</h3>
+                            <span class="font-display text-lg font-500 text-terra-light">€3</span>
+                        </div>
+                        <p class="font-body text-sm text-cream/60 leading-relaxed" data-lt="Tradicinė lietuviška šalta arba karšta burokėlių sriuba su grietine" data-en="Traditional Lithuanian hot or cold beetroot soup with sour cream">Tradicinė lietuviška šalta arba karšta burokėlių sriuba su grietine</p>
+                    </div>
+                </div>
+
+                <!-- Card 2: Main -->
+                <div class="reveal stagger-2 menu-card bg-cream/[0.09] backdrop-blur-sm border border-cream/[0.10] rounded-2xl overflow-hidden shadow-card hover:shadow-card-hover">
+                    <div class="img-overlay h-48">
+                        <img src="https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=400&h=240&fit=crop&crop=center" alt="Mėsos kotletai" class="w-full h-full object-cover">
+                        <div class="color-layer"></div>
+                    </div>
+                    <div class="p-5 sm:p-6">
+                        <div class="flex items-baseline justify-between mb-2">
+                            <h3 class="font-display text-xl font-600 text-cream" data-lt="Mėsos kotletai" data-en="Meat cutlets">Mėsos kotletai</h3>
+                            <span class="font-display text-lg font-500 text-terra-light">€5</span>
+                        </div>
+                        <p class="font-body text-sm text-cream/60 leading-relaxed" data-lt="Namie gaminti mėsos kotletai su jūsų pasirinktu garnyru" data-en="Homemade meat cutlets with your choice of side dish">Namie gaminti mėsos kotletai su jūsų pasirinktu garnyru</p>
+                    </div>
+                </div>
+
+                <!-- Card 3: Fish -->
+                <div class="reveal stagger-3 menu-card bg-cream/[0.09] backdrop-blur-sm border border-cream/[0.10] rounded-2xl overflow-hidden shadow-card hover:shadow-card-hover">
+                    <div class="img-overlay h-48">
+                        <img src="https://images.unsplash.com/photo-1534604973900-c43ab4c2e0ab?w=400&h=240&fit=crop&crop=center" alt="Kepta žuvis" class="w-full h-full object-cover">
+                        <div class="color-layer"></div>
+                    </div>
+                    <div class="p-5 sm:p-6">
+                        <div class="flex items-baseline justify-between mb-2">
+                            <h3 class="font-display text-xl font-600 text-cream" data-lt="Kepta žuvis" data-en="Fried fish">Kepta žuvis</h3>
+                            <span class="font-display text-lg font-500 text-terra-light">€6</span>
+                        </div>
+                        <p class="font-body text-sm text-cream/60 leading-relaxed" data-lt="Šviežia kepta žuvis su bulvių koše ir daržovių salotomis" data-en="Fresh fried fish with mashed potatoes and vegetable salad">Šviežia kepta žuvis su bulvių koše ir daržovių salotomis</p>
+                    </div>
+                </div>
+
+                <!-- Card 4: Cepelinai -->
+                <div class="reveal stagger-4 menu-card bg-cream/[0.09] backdrop-blur-sm border border-cream/[0.10] rounded-2xl overflow-hidden shadow-card hover:shadow-card-hover">
+                    <div class="img-overlay h-48">
+                        <img src="https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=400&h=240&fit=crop&crop=center" alt="Cepelinai" class="w-full h-full object-cover">
+                        <div class="color-layer"></div>
+                    </div>
+                    <div class="p-5 sm:p-6">
+                        <div class="flex items-baseline justify-between mb-2">
+                            <h3 class="font-display text-xl font-600 text-cream" data-lt="Cepelinai" data-en="Cepelinai (dumplings)">Cepelinai</h3>
+                            <span class="font-display text-lg font-500 text-terra-light">€5</span>
+                        </div>
+                        <p class="font-body text-sm text-cream/60 leading-relaxed" data-lt="Didžkukuliai su mėsos įdaru, patiekiami su spirgučiais ir grietine" data-en="Potato dumplings with meat filling, served with cracklings and sour cream">Didžkukuliai su mėsos įdaru, patiekiami su spirgučiais ir grietine</p>
+                    </div>
+                </div>
+
+                <!-- Card 5: Salad -->
+                <div class="reveal stagger-5 menu-card bg-cream/[0.09] backdrop-blur-sm border border-cream/[0.10] rounded-2xl overflow-hidden shadow-card hover:shadow-card-hover">
+                    <div class="img-overlay h-48">
+                        <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&h=240&fit=crop&crop=center" alt="Šviežios salotos" class="w-full h-full object-cover">
+                        <div class="color-layer"></div>
+                    </div>
+                    <div class="p-5 sm:p-6">
+                        <div class="flex items-baseline justify-between mb-2">
+                            <h3 class="font-display text-xl font-600 text-cream" data-lt="Šviežios salotos" data-en="Fresh salads">Šviežios salotos</h3>
+                            <span class="font-display text-lg font-500 text-terra-light">€3</span>
+                        </div>
+                        <p class="font-body text-sm text-cream/60 leading-relaxed" data-lt="Sezoninės daržovių salotos su naminio padažo pasirinkimu" data-en="Seasonal vegetable salads with a choice of homemade dressing">Sezoninės daržovių salotos su naminio padažo pasirinkimu</p>
+                    </div>
+                </div>
+
+                <!-- Card 6: Dessert -->
+                <div class="reveal stagger-6 menu-card bg-cream/[0.09] backdrop-blur-sm border border-cream/[0.10] rounded-2xl overflow-hidden shadow-card hover:shadow-card-hover">
+                    <div class="img-overlay h-48">
+                        <img src="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=400&h=240&fit=crop&crop=center" alt="Naminis desertas" class="w-full h-full object-cover">
+                        <div class="color-layer"></div>
+                    </div>
+                    <div class="p-5 sm:p-6">
+                        <div class="flex items-baseline justify-between mb-2">
+                            <h3 class="font-display text-xl font-600 text-cream" data-lt="Naminis desertas" data-en="Homemade dessert">Naminis desertas</h3>
+                            <span class="font-display text-lg font-500 text-terra-light">€2</span>
+                        </div>
+                        <p class="font-body text-sm text-cream/60 leading-relaxed" data-lt="Kasdien kepamas naminis desertas — pyragėliai, blyneliai ar varškėčiai" data-en="Daily baked homemade dessert — pastries, pancakes or curd cakes">Kasdien kepamas naminis desertas — pyragėliai, blyneliai ar varškėčiai</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CTA under menu -->
+            <div class="reveal text-center mt-12">
+                <p class="font-body text-sm text-cream/40 mb-2" data-lt="Kainos orientacinės. Tikslų meniu sužinosite atvykę." data-en="Prices are approximate. Check the exact menu on arrival.">Kainos orientacinės. Tikslų meniu sužinosite atvykę.</p>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ═══════════════ LOCATION & HOURS ═══════════════ -->
+    <section id="location" class="py-20 sm:py-28 relative overflow-hidden">
+        <div class="absolute bottom-0 left-[-5%] w-[280px] h-[280px] bg-forest/[0.03] blob-1 pointer-events-none"></div>
+
+        <div class="max-w-6xl mx-auto px-5 sm:px-8">
+            <!-- Section Header -->
+            <div class="text-center mb-14 sm:mb-16">
+                <div class="reveal stagger-1">
+                    <div class="deco-line mx-auto mb-6"></div>
+                </div>
+                <h2 class="reveal stagger-2 font-display text-3xl sm:text-4xl lg:text-5xl font-700 text-forest-deep leading-[1.1] tracking-[-0.02em] mb-4" data-lt="Kur mus rasti" data-en="Where to find us">Kur mus rasti</h2>
+                <p class="reveal stagger-3 font-body text-base text-bark-light max-w-lg mx-auto leading-[1.7]" data-lt="Laukiame jūsų kiekvieną darbo dieną prekybos centre Taubūčiai" data-en="We welcome you every weekday at the Taubūčiai shopping center">Laukiame jūsų kiekvieną darbo dieną prekybos centre Taubūčiai</p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Address Card -->
+                <div class="reveal stagger-1 bg-cream-dark/60 border border-warm-beige/50 rounded-2xl p-7 sm:p-8 text-center shadow-card">
+                    <div class="w-14 h-14 bg-forest/10 rounded-full flex items-center justify-center mx-auto mb-5">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" class="text-forest">
+                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="currentColor" opacity="0.2"/>
+                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                            <circle cx="12" cy="9" r="2.5" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-xl font-600 text-forest-deep mb-3" data-lt="Adresas" data-en="Address">Adresas</h3>
+                    <p class="font-body text-sm text-bark-light leading-relaxed">
+                        Jotvingių g. 15<br>
+                        PC „Taubūčiai"<br>
+                        LT-48124 Kaunas
+                    </p>
+                </div>
+
+                <!-- Hours Card -->
+                <div class="reveal stagger-2 bg-cream-dark/60 border border-warm-beige/50 rounded-2xl p-7 sm:p-8 text-center shadow-card">
+                    <div class="w-14 h-14 bg-forest/10 rounded-full flex items-center justify-center mx-auto mb-5">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" class="text-forest">
+                            <circle cx="12" cy="12" r="10" fill="currentColor" opacity="0.2"/>
+                            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                            <path d="M12 6v6l4 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-xl font-600 text-forest-deep mb-3" data-lt="Darbo laikas" data-en="Working hours">Darbo laikas</h3>
+                    <div class="font-body text-sm text-bark-light leading-relaxed">
+                        <p class="mb-1"><span class="font-medium text-bark" data-lt="Pirmadieniai – Penktadieniai" data-en="Monday – Friday">Pirmadieniai – Penktadieniai</span></p>
+                        <p class="text-lg font-display font-500 text-forest-deep mb-3">11:00 – 17:30</p>
+                        <p class="text-bark-light/60" data-lt="Šeštadieniais ir sekmadieniais nedirbame" data-en="Closed on weekends">Šeštadieniais ir sekmadieniais nedirbame</p>
+                    </div>
+                </div>
+
+                <!-- Contact Card -->
+                <div class="reveal stagger-3 bg-cream-dark/60 border border-warm-beige/50 rounded-2xl p-7 sm:p-8 text-center shadow-card">
+                    <div class="w-14 h-14 bg-forest/10 rounded-full flex items-center justify-center mx-auto mb-5">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" class="text-forest">
+                            <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="1.5"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-xl font-600 text-forest-deep mb-3" data-lt="Susisiekite" data-en="Contact us">Susisiekite</h3>
+                    <div class="font-body text-sm text-bark-light leading-relaxed">
+                        <a href="tel:+37065860050" class="block text-forest font-medium hover:text-terra transition-colors mb-2">+370 658 60050</a>
+                        <p class="text-bark-light/60 text-xs" data-lt="Skambinkite užsakymams" data-en="Call to order">Skambinkite užsakymams</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Google Map Embed -->
+            <div class="reveal mt-10 sm:mt-12 rounded-2xl overflow-hidden border border-warm-beige/50 shadow-card">
+                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2294.5!2d23.9547!3d54.8985!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x46e722e0e0e0e0e0%3A0x0!2sJotvingių+g.+15%2C+Kaunas!5e0!3m2!1slt!2slt!4v1" width="100%" height="280" style="border:0; display:block;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" class="w-full h-[200px] sm:h-[280px]"></iframe>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ═══════════════ FOOTER ═══════════════ -->
+    <footer class="bg-forest-deep py-12 sm:py-14">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+                <!-- Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 bg-cream/10 rounded-full flex items-center justify-center">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="text-cream/70">
+                            <path d="M12 3C7 3 3 7.5 3 11c0 2.5 1.5 4.5 4 5.5.5 2.5 2.5 4.5 5 4.5s4.5-2 5-4.5c2.5-1 4-3 4-5.5 0-3.5-4-8-9-8z" fill="currentColor"/>
+                        </svg>
+                    </div>
+                    <span class="font-display text-base font-semibold text-cream/70">Pietų Sala</span>
+                </div>
+
+                <!-- Copyright -->
+                <p class="font-body text-xs text-cream/30">
+                    &copy; 2026 Pietų Sala. <span data-lt="Visos teisės saugomos." data-en="All rights reserved.">Visos teisės saugomos.</span>
+                </p>
+
+                <!-- Back to top -->
+                <a href="#" class="btn-outline border border-cream/10 text-cream/50 hover:bg-cream/10 hover:text-cream font-body text-xs uppercase tracking-widest px-4 py-2 rounded-full" data-lt="Į viršų" data-en="Back to top">Į viršų</a>
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- ═══════════════ JAVASCRIPT ═══════════════ -->
+    <script>
+        // ── Scroll Reveal ──
+        const revealElements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // ── Mobile Menu Toggle ──
+        const menuToggle = document.getElementById('menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        menuToggle.addEventListener('click', () => {
+            const isOpen = mobileMenu.classList.toggle('open');
+            menuToggle.setAttribute('aria-expanded', isOpen);
+            // Close menu on link click
+        });
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.remove('open');
+                menuToggle.setAttribute('aria-expanded', 'false');
+            });
+        });
+
+        // ── Language Toggle ──
+        let currentLang = 'lt';
+        const langBtns = document.querySelectorAll('.lang-btn');
+        const translatableEls = document.querySelectorAll('[data-lt][data-en]');
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.documentElement.lang = lang;
+
+            langBtns.forEach(btn => {
+                btn.classList.toggle('active-lang', btn.dataset.lang === lang);
+            });
+
+            translatableEls.forEach(el => {
+                const text = el.getAttribute(`data-${lang}`);
+                if (text) el.textContent = text;
+            });
+        }
+
+        langBtns.forEach(btn => {
+            btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
+        });
+
+        // ── Navbar background on scroll ──
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 40) {
+                navbar.classList.add('shadow-nav');
+            } else {
+                navbar.classList.remove('shadow-nav');
+            }
+        }, { passive: true });
+    </script>
+</body>
+</html>

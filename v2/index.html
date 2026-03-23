@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pietų Sala — Namų virtuvės pietūs Kaune</title>
+    <meta name="description" content="Pietų Sala — kasdien šviežiai gaminami namų virtuvės pietūs PC Taubūčiai, Kaunas. Skanūs, šilti, kaip namie.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        void: '#0A0F0D',
+                        'void-light': '#111916',
+                        'void-lighter': '#1A2420',
+                        neon: '#00E87B',
+                        'neon-dim': '#00C466',
+                        amber: '#F5A623',
+                        smoke: '#A3B3AC',
+                        'smoke-light': '#D1DDD7',
+                    },
+                    fontFamily: {
+                        display: ['Syne', 'system-ui', 'sans-serif'],
+                        body: ['Manrope', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* ── Grain Overlay ── */
+        .grain::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0.035;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
+
+        /* ── Scroll Progress ── */
+        #scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2px;
+            width: 0%;
+            background: linear-gradient(90deg, #00E87B, #00C466);
+            z-index: 100;
+            box-shadow: 0 0 12px rgba(0, 232, 123, 0.5);
+        }
+
+        /* ── Glass Cards ── */
+        .glass {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+        }
+
+        /* ── Neon Shadows ── */
+        .shadow-neon {
+            box-shadow:
+                0 2px 8px rgba(0, 232, 123, 0.06),
+                0 8px 24px rgba(0, 232, 123, 0.08),
+                0 16px 48px rgba(10, 15, 13, 0.4);
+        }
+        .shadow-neon-hover {
+            box-shadow:
+                0 4px 12px rgba(0, 232, 123, 0.12),
+                0 16px 40px rgba(0, 232, 123, 0.15),
+                0 24px 64px rgba(10, 15, 13, 0.5);
+        }
+
+        /* ── Nav ── */
+        .nav-hidden { transform: translateY(-100%); }
+        .nav-link {
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #00E87B;
+            border-radius: 1px;
+            transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* ── Lang Toggle ── */
+        .lang-btn { transition: color 0.2s ease, opacity 0.2s ease; }
+        .lang-btn.active-lang { color: #00E87B; font-weight: 600; }
+        .lang-btn:not(.active-lang) { opacity: 0.4; }
+        .lang-btn:hover { opacity: 1; }
+        .lang-btn:focus-visible { outline: 2px solid #00E87B; outline-offset: 2px; }
+
+        /* ── Mobile Menu ── */
+        .mobile-menu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+            opacity: 0;
+        }
+        .mobile-menu.open { max-height: 320px; opacity: 1; }
+
+        /* ── Button States ── */
+        .btn-neon {
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+        }
+        .btn-neon:hover { transform: scale(1.04); box-shadow: 0 0 24px rgba(0, 232, 123, 0.25); }
+        .btn-neon:active { transform: scale(0.97); }
+        .btn-neon:focus-visible { outline: 2px solid #00E87B; outline-offset: 3px; }
+
+        .btn-ghost {
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease, color 0.25s ease;
+        }
+        .btn-ghost:hover { transform: scale(1.04); background-color: rgba(0, 232, 123, 0.1); color: #00E87B; }
+        .btn-ghost:active { transform: scale(0.97); }
+        .btn-ghost:focus-visible { outline: 2px solid #00E87B; outline-offset: 3px; }
+
+        /* ── Menu Card ── */
+        .menu-card {
+            transition: box-shadow 0.4s ease;
+        }
+        .menu-card:hover {
+            border-color: rgba(0, 232, 123, 0.25);
+        }
+
+        /* ── Image Overlay ── */
+        .img-overlay { position: relative; overflow: hidden; }
+        .img-overlay::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(10, 15, 13, 0.6) 0%, rgba(10, 15, 13, 0.0) 50%);
+            pointer-events: none;
+        }
+        .img-overlay .color-layer {
+            position: absolute;
+            inset: 0;
+            background: #0A0F0D;
+            mix-blend-mode: multiply;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+        .img-overlay img {
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .img-overlay:hover img {
+            transform: scale(1.05);
+        }
+
+        /* ── Cursor ── */
+        .cursor-dot {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 12px;
+            height: 12px;
+            background: rgba(0, 232, 123, 0.6);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            mix-blend-mode: screen;
+            transition: width 0.3s ease, height 0.3s ease, background 0.3s ease;
+        }
+        .cursor-dot.active {
+            width: 40px;
+            height: 40px;
+            background: transparent;
+            border: 2px solid #00E87B;
+        }
+
+        /* ── Grid Background ── */
+        .grid-bg {
+            background-image:
+                linear-gradient(rgba(0, 232, 123, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 232, 123, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        /* ── Parallax Orbs ── */
+        .parallax-orb {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: -1;
+            filter: blur(80px);
+            will-change: transform;
+        }
+
+        /* ── Circuit Traces ── */
+        #circuit-svg {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.12;
+        }
+        #circuit-svg path {
+            fill: none;
+            stroke: #00E87B;
+            stroke-width: 1;
+            stroke-linecap: round;
+        }
+        #circuit-svg .circuit-dot {
+            fill: #00E87B;
+        }
+
+        /* ── Scan Line ── */
+        .scan-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent 0%, #00E87B 30%, #00C466 50%, #00E87B 70%, transparent 100%);
+            box-shadow: 0 0 20px rgba(0, 232, 123, 0.4), 0 0 60px rgba(0, 232, 123, 0.15);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* ── Data Stream (scrolling binary-like columns) ── */
+        .data-stream {
+            position: fixed;
+            top: 0;
+            width: 1px;
+            height: 100vh;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+        .data-stream-inner {
+            position: absolute;
+            top: -100%;
+            width: 100%;
+            height: 300%;
+            background: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                rgba(0, 232, 123, 0.15) 2px,
+                transparent 4px,
+                transparent 20px
+            );
+        }
+
+        /* ── Hex Grid Overlay ── */
+        .hex-grid {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='52' viewBox='0 0 60 52' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0l25.98 15v30L30 60 4.02 45V15z' fill='none' stroke='%2300E87B' stroke-width='0.3' opacity='0.3'/%3E%3C/svg%3E");
+            background-size: 60px 52px;
+        }
+
+        /* ── Particles ── */
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            background: rgba(0, 232, 123, 0.4);
+        }
+
+        /* ── Loading Screen ── */
+        #loader {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: #0A0F0D;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .loader-letter {
+            display: inline-block;
+            opacity: 0;
+        }
+
+        /* ── Selection ── */
+        ::selection {
+            background: rgba(0, 232, 123, 0.2);
+            color: #D1DDD7;
+        }
+
+        /* ── Smooth scroll ── */
+        html { scroll-behavior: smooth; }
+
+        /* ── Reduced motion ── */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+            .cursor-dot { display: none; }
+            .particle { display: none; }
+        }
+    </style>
+</head>
+<body class="grain bg-void text-smoke font-body antialiased">
+
+    <!-- ═══════════════ LOADING SCREEN ═══════════════ -->
+    <div id="loader">
+        <div class="w-16 h-16 bg-neon/10 rounded-full flex items-center justify-center" id="loader-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" class="text-neon">
+                <path d="M12 3C7 3 3 7.5 3 11c0 2.5 1.5 4.5 4 5.5.5 2.5 2.5 4.5 5 4.5s4.5-2 5-4.5c2.5-1 4-3 4-5.5 0-3.5-4-8-9-8z" fill="currentColor" opacity="0.9"/>
+                <path d="M12 8v6M9 11h6" stroke="#0A0F0D" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <div class="font-display text-3xl sm:text-4xl font-700 text-smoke-light tracking-tight" id="loader-text">
+            <span class="loader-letter">P</span><span class="loader-letter">i</span><span class="loader-letter">e</span><span class="loader-letter">t</span><span class="loader-letter">ų</span><span class="loader-letter">&nbsp;</span><span class="loader-letter">S</span><span class="loader-letter">a</span><span class="loader-letter">l</span><span class="loader-letter">a</span>
+        </div>
+    </div>
+
+    <!-- ═══════════════ BACKGROUND LAYERS ═══════════════ -->
+    <!-- Parallax Orbs -->
+    <div class="parallax-orb" id="orb1" style="width:500px;height:500px;top:10%;left:-10%;background:radial-gradient(circle,rgba(0,232,123,0.12) 0%,transparent 70%);"></div>
+    <div class="parallax-orb" id="orb2" style="width:400px;height:400px;top:50%;right:-15%;background:radial-gradient(circle,rgba(245,166,35,0.08) 0%,transparent 70%);"></div>
+    <div class="parallax-orb" id="orb3" style="width:600px;height:600px;top:120%;left:30%;background:radial-gradient(circle,rgba(0,232,123,0.06) 0%,transparent 70%);"></div>
+    <div class="parallax-orb" id="orb4" style="width:350px;height:350px;top:200%;right:10%;background:radial-gradient(circle,rgba(245,166,35,0.06) 0%,transparent 70%);"></div>
+
+    <!-- Circuit Traces SVG -->
+    <svg id="circuit-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+        <!-- Left circuit path -->
+        <path id="circuit1" d="M0 200 L80 200 L80 350 L200 350 L200 500 L120 500 L120 650 L250 650" />
+        <circle class="circuit-dot" cx="80" cy="200" r="3" opacity="0"/>
+        <circle class="circuit-dot" cx="200" cy="350" r="3" opacity="0"/>
+        <circle class="circuit-dot" cx="120" cy="500" r="3" opacity="0"/>
+        <circle class="circuit-dot" cx="250" cy="650" r="3" opacity="0"/>
+        <!-- Right circuit path -->
+        <path id="circuit2" d="M1440 100 L1350 100 L1350 280 L1250 280 L1250 420 L1320 420 L1320 600 L1200 600" />
+        <circle class="circuit-dot" cx="1350" cy="100" r="3" opacity="0"/>
+        <circle class="circuit-dot" cx="1250" cy="280" r="3" opacity="0"/>
+        <circle class="circuit-dot" cx="1320" cy="420" r="3" opacity="0"/>
+        <circle class="circuit-dot" cx="1200" cy="600" r="3" opacity="0"/>
+        <!-- Center branching path -->
+        <path id="circuit3" d="M720 0 L720 150 L600 150 L600 300 L720 300 L720 450 L840 450 L840 600 L720 600 L720 900" />
+        <circle class="circuit-dot" cx="720" cy="150" r="3" opacity="0"/>
+        <circle class="circuit-dot" cx="600" cy="300" r="3" opacity="0"/>
+        <circle class="circuit-dot" cx="840" cy="450" r="3" opacity="0"/>
+        <circle class="circuit-dot" cx="720" cy="600" r="3" opacity="0"/>
+    </svg>
+
+    <!-- Data Streams -->
+    <div class="data-stream" id="stream1" style="left:8%;opacity:0.3;"></div>
+    <div class="data-stream" id="stream2" style="left:25%;opacity:0.2;"></div>
+    <div class="data-stream" id="stream3" style="left:72%;opacity:0.25;"></div>
+    <div class="data-stream" id="stream4" style="left:91%;opacity:0.2;"></div>
+
+    <!-- Hex Grid -->
+    <div class="hex-grid" id="hex-grid"></div>
+
+    <!-- ═══════════════ SCROLL PROGRESS ═══════════════ -->
+    <div id="scroll-progress"></div>
+
+    <!-- ═══════════════ CURSOR FOLLOWER ═══════════════ -->
+    <div class="cursor-dot hidden md:block" id="cursor"></div>
+
+    <!-- ═══════════════ NAVIGATION ═══════════════ -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 glass border-b border-white/[0.06] transition-transform duration-300">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20">
+                <!-- Logo -->
+                <a href="#" class="flex items-center gap-3 group" aria-label="Pietų Sala — Pradžia">
+                    <div class="w-9 h-9 md:w-10 md:h-10 bg-neon/10 rounded-full flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" class="text-neon">
+                            <path d="M12 3C7 3 3 7.5 3 11c0 2.5 1.5 4.5 4 5.5.5 2.5 2.5 4.5 5 4.5s4.5-2 5-4.5c2.5-1 4-3 4-5.5 0-3.5-4-8-9-8z" fill="currentColor" opacity="0.9"/>
+                            <path d="M12 8v6M9 11h6" stroke="#0A0F0D" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <span class="font-display text-lg md:text-xl font-semibold text-smoke-light tracking-tight">Pietų Sala</span>
+                </a>
+
+                <!-- Desktop Nav -->
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#about" class="nav-link font-body text-sm font-medium text-smoke hover:text-smoke-light tracking-wide uppercase interactive" data-lt="Apie mus" data-en="About">Apie mus</a>
+                    <a href="#menu" class="nav-link font-body text-sm font-medium text-smoke hover:text-smoke-light tracking-wide uppercase interactive" data-lt="Meniu" data-en="Menu">Meniu</a>
+                    <a href="#location" class="nav-link font-body text-sm font-medium text-smoke hover:text-smoke-light tracking-wide uppercase interactive" data-lt="Kontaktai" data-en="Contact">Kontaktai</a>
+                    <div class="flex items-center gap-1 ml-2 border-l border-white/[0.08] pl-4">
+                        <button class="lang-btn active-lang text-xs font-body uppercase tracking-widest px-1.5 py-1 interactive" data-lang="lt" aria-label="Lietuvių kalba">LT</button>
+                        <span class="text-smoke/30 text-xs">/</span>
+                        <button class="lang-btn text-xs font-body uppercase tracking-widest px-1.5 py-1 interactive" data-lang="en" aria-label="English language">EN</button>
+                    </div>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button id="menu-toggle" class="md:hidden p-2 text-smoke hover:text-neon transition-colors" aria-label="Atidaryti meniu" aria-expanded="false">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="4" y1="7" x2="20" y2="7"/>
+                        <line x1="4" y1="12" x2="20" y2="12"/>
+                        <line x1="4" y1="17" x2="20" y2="17"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="mobile-menu md:hidden">
+                <div class="py-4 border-t border-white/[0.06] flex flex-col gap-3">
+                    <a href="#about" class="font-body text-sm font-medium text-smoke hover:text-neon tracking-wide uppercase py-2" data-lt="Apie mus" data-en="About">Apie mus</a>
+                    <a href="#menu" class="font-body text-sm font-medium text-smoke hover:text-neon tracking-wide uppercase py-2" data-lt="Meniu" data-en="Menu">Meniu</a>
+                    <a href="#location" class="font-body text-sm font-medium text-smoke hover:text-neon tracking-wide uppercase py-2" data-lt="Kontaktai" data-en="Contact">Kontaktai</a>
+                    <div class="flex items-center gap-2 pt-2 border-t border-white/[0.06] mt-1">
+                        <button class="lang-btn active-lang text-xs font-body uppercase tracking-widest px-2 py-1" data-lang="lt">LT</button>
+                        <span class="text-smoke/30 text-xs">/</span>
+                        <button class="lang-btn text-xs font-body uppercase tracking-widest px-2 py-1" data-lang="en">EN</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+
+    <!-- ═══════════════ HERO ═══════════════ -->
+    <section id="hero" class="relative min-h-screen flex items-center overflow-hidden grid-bg">
+        <!-- Particles container -->
+        <div id="particles" class="absolute inset-0 pointer-events-none"></div>
+
+        <div class="max-w-6xl mx-auto px-5 sm:px-8 w-full pt-20">
+            <div class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+                <!-- Text Content -->
+                <div class="order-2 lg:order-1">
+                    <p class="hero-line font-body text-sm font-medium text-neon uppercase tracking-[0.2em] mb-4" data-lt="Namų virtuvės pietūs" data-en="Home-cooked lunch">Namų virtuvės pietūs</p>
+
+                    <!-- LT Hero heading -->
+                    <h1 class="hero-heading mb-6" id="hero-lt">
+                        <span class="hero-word font-display text-5xl sm:text-6xl lg:text-7xl font-800 text-smoke-light leading-[1.05] tracking-[-0.03em] block">Skanu</span>
+                        <span class="hero-word font-display text-5xl sm:text-6xl lg:text-7xl font-800 text-smoke-light leading-[1.05] tracking-[-0.03em] block">kaip</span>
+                        <span class="hero-word font-display text-5xl sm:text-6xl lg:text-7xl font-800 text-neon leading-[1.05] tracking-[-0.03em] italic block">namie</span>
+                    </h1>
+                    <!-- EN Hero heading (hidden) -->
+                    <h1 class="hero-heading mb-6 hidden" id="hero-en">
+                        <span class="hero-word font-display text-5xl sm:text-6xl lg:text-7xl font-800 text-smoke-light leading-[1.05] tracking-[-0.03em] block">Tastes</span>
+                        <span class="hero-word font-display text-5xl sm:text-6xl lg:text-7xl font-800 text-smoke-light leading-[1.05] tracking-[-0.03em] block">like</span>
+                        <span class="hero-word font-display text-5xl sm:text-6xl lg:text-7xl font-800 text-neon leading-[1.05] tracking-[-0.03em] italic block">home</span>
+                    </h1>
+
+                    <p class="hero-line font-body text-base sm:text-lg text-smoke leading-[1.7] max-w-md mb-8" data-lt="Kasdien šviežiai gaminami pietūs iš natūralių produktų. Jokių pusfabrikačių — tik tikras namų maistas, kaip darytų jūsų mama." data-en="Freshly prepared lunch every day from natural ingredients. No semi-finished products — just real home cooking, like your mom would make.">Kasdien šviežiai gaminami pietūs iš natūralių produktų. Jokių pusfabrikačių — tik tikras namų maistas, kaip darytų jūsų mama.</p>
+
+                    <div class="hero-line flex flex-wrap gap-4">
+                        <a href="#menu" class="btn-neon magnetic inline-flex items-center gap-2 bg-neon text-void font-body text-sm font-semibold tracking-wide uppercase px-7 py-3.5 rounded-full interactive">
+                            <span data-lt="Žiūrėti meniu" data-en="View menu">Žiūrėti meniu</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        </a>
+                        <a href="#location" class="btn-ghost magnetic inline-flex items-center gap-2 border border-smoke/20 text-smoke font-body text-sm font-medium tracking-wide uppercase px-7 py-3.5 rounded-full interactive">
+                            <span data-lt="Kaip mus rasti" data-en="Find us">Kaip mus rasti</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Hero Image -->
+                <div class="order-1 lg:order-2">
+                    <div class="relative hero-image">
+                        <div class="img-overlay rounded-2xl overflow-hidden border border-white/[0.06]">
+                            <img src="https://images.unsplash.com/photo-1547592180-85f173990554?w=640&h=520&fit=crop&crop=center" alt="Pietų Sala — namų virtuvės patiekalai" class="w-full h-[320px] sm:h-[420px] lg:h-[480px] object-cover">
+                            <div class="color-layer"></div>
+                        </div>
+                        <!-- Floating badge -->
+                        <div class="absolute -bottom-4 -left-4 sm:bottom-4 sm:left-4 glass rounded-xl px-5 py-4 flex items-center gap-3 shadow-neon hero-badge">
+                            <div class="w-10 h-10 bg-amber/10 rounded-full flex items-center justify-center">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" class="text-amber">
+                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="currentColor"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="font-display text-lg font-semibold text-smoke-light leading-tight">4.8</p>
+                                <p class="font-body text-xs text-smoke/60" data-lt="Google vertinimas" data-en="Google rating">Google vertinimas</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ═══════════════ ABOUT ═══════════════ -->
+    <section id="about" class="py-20 sm:py-28 relative overflow-hidden">
+        <div class="scan-line" id="scan-about"></div>
+        <div class="max-w-6xl mx-auto px-5 sm:px-8">
+            <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+                <!-- Image Side -->
+                <div class="about-image">
+                    <div class="img-overlay rounded-2xl overflow-hidden border border-white/[0.06]">
+                        <img src="https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=580&h=480&fit=crop&crop=center" alt="Pietų Sala virtuvė" class="w-full h-[320px] sm:h-[440px] object-cover">
+                        <div class="color-layer"></div>
+                    </div>
+                </div>
+
+                <!-- Text Side -->
+                <div>
+                    <div class="about-line">
+                        <div class="w-12 h-[3px] bg-gradient-to-r from-neon to-neon-dim rounded mb-6"></div>
+                    </div>
+                    <h2 class="about-line font-display text-3xl sm:text-4xl lg:text-5xl font-700 text-smoke-light leading-[1.1] tracking-[-0.02em] mb-6" data-lt="Jūsų pietų sala miesto širdyje" data-en="Your lunch island in the heart of the city">Jūsų pietų sala<br>miesto širdyje</h2>
+                    <p class="about-line font-body text-base text-smoke leading-[1.7] mb-5" data-lt="Pietų Sala — tai vieta, kur kiekvieną dieną rasite šviežiai paruoštus naminius pietus. Gaminame iš natūralių, vietinių produktų, be jokių pusfabrikačių ar konservantų." data-en="Pietų Sala is a place where every day you'll find freshly prepared home-cooked lunch. We cook from natural, local ingredients, without any semi-finished products or preservatives.">Pietų Sala — tai vieta, kur kiekvieną dieną rasite šviežiai paruoštus naminius pietus. Gaminame iš natūralių, vietinių produktų, be jokių pusfabrikačių ar konservantų.</p>
+                    <p class="about-line font-body text-base text-smoke leading-[1.7] mb-8" data-lt="Mūsų meniu keičiasi kasdien — visada rasite ką nors naujo ir skanaus. Pasirinkite iš daugiau nei 10 skirtingų garnyrų ir sukurkite savo tobulą pietų lėkštę." data-en="Our menu changes daily — you'll always find something new and delicious. Choose from more than 10 different side dishes and create your perfect lunch plate.">Mūsų meniu keičiasi kasdien — visada rasite ką nors naujo ir skanaus. Pasirinkite iš daugiau nei 10 skirtingų garnyrų ir sukurkite savo tobulą pietų lėkštę.</p>
+
+                    <!-- Stats -->
+                    <div class="grid grid-cols-3 gap-6">
+                        <div class="about-stat">
+                            <p class="font-display text-3xl sm:text-4xl font-700 text-neon counter" data-target="10" data-suffix="+">0</p>
+                            <p class="font-body text-xs sm:text-sm text-smoke/60 mt-1" data-lt="garnyrų kasdien" data-en="sides daily">garnyrų kasdien</p>
+                        </div>
+                        <div class="about-stat">
+                            <p class="font-display text-3xl sm:text-4xl font-700 text-neon counter" data-target="100" data-suffix="%">0</p>
+                            <p class="font-body text-xs sm:text-sm text-smoke/60 mt-1" data-lt="natūralūs produktai" data-en="natural products">natūralūs produktai</p>
+                        </div>
+                        <div class="about-stat">
+                            <p class="font-display text-3xl sm:text-4xl font-700 text-neon">€5–10</p>
+                            <p class="font-body text-xs sm:text-sm text-smoke/60 mt-1" data-lt="vidutinė kaina" data-en="average price">vidutinė kaina</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ═══════════════ MENU HIGHLIGHTS ═══════════════ -->
+    <section id="menu" class="py-20 sm:py-28 bg-void-light relative overflow-hidden">
+        <div class="scan-line" id="scan-menu"></div>
+        <!-- Ambient glow -->
+        <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(ellipse at 20% 30%, rgba(0, 232, 123, 0.04) 0%, transparent 50%), radial-gradient(ellipse at 80% 70%, rgba(245, 166, 35, 0.03) 0%, transparent 50%);"></div>
+
+        <div class="max-w-6xl mx-auto px-5 sm:px-8 relative z-10">
+            <!-- Section Header -->
+            <div class="text-center mb-14 sm:mb-16">
+                <p class="menu-header font-body text-sm font-medium text-amber uppercase tracking-[0.2em] mb-4" data-lt="Ką šiandien valgome?" data-en="What's for lunch today?">Ką šiandien valgome?</p>
+                <h2 class="menu-header font-display text-3xl sm:text-4xl lg:text-5xl font-700 text-smoke-light leading-[1.1] tracking-[-0.02em] mb-4" data-lt="Mūsų meniu" data-en="Our menu">Mūsų meniu</h2>
+                <p class="menu-header font-body text-base text-smoke/60 max-w-lg mx-auto leading-[1.7]" data-lt="Meniu keičiasi kiekvieną dieną. Čia — mėgstamiausi patiekalai, kurie dažnai grįžta į stalą." data-en="The menu changes every day. Here are favorite dishes that often return to the table.">Meniu keičiasi kiekvieną dieną. Čia — mėgstamiausi patiekalai, kurie dažnai grįžta į stalą.</p>
+            </div>
+
+            <!-- Menu Grid -->
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                <!-- Card 1: Soup -->
+                <div class="menu-card glass rounded-2xl overflow-hidden shadow-neon interactive tilt-card">
+                    <div class="img-overlay h-48">
+                        <img src="https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400&h=240&fit=crop&crop=center" alt="Burokėlių sriuba" class="w-full h-full object-cover">
+                        <div class="color-layer"></div>
+                    </div>
+                    <div class="p-5 sm:p-6">
+                        <div class="flex items-baseline justify-between mb-2">
+                            <h3 class="font-display text-xl font-600 text-smoke-light" data-lt="Burokėlių sriuba" data-en="Beetroot soup">Burokėlių sriuba</h3>
+                            <span class="font-display text-lg font-500 text-amber">€3</span>
+                        </div>
+                        <p class="font-body text-sm text-smoke/60 leading-relaxed" data-lt="Tradicinė lietuviška šalta arba karšta burokėlių sriuba su grietine" data-en="Traditional Lithuanian hot or cold beetroot soup with sour cream">Tradicinė lietuviška šalta arba karšta burokėlių sriuba su grietine</p>
+                    </div>
+                </div>
+
+                <!-- Card 2: Main -->
+                <div class="menu-card glass rounded-2xl overflow-hidden shadow-neon interactive tilt-card">
+                    <div class="img-overlay h-48">
+                        <img src="https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=400&h=240&fit=crop&crop=center" alt="Mėsos kotletai" class="w-full h-full object-cover">
+                        <div class="color-layer"></div>
+                    </div>
+                    <div class="p-5 sm:p-6">
+                        <div class="flex items-baseline justify-between mb-2">
+                            <h3 class="font-display text-xl font-600 text-smoke-light" data-lt="Mėsos kotletai" data-en="Meat cutlets">Mėsos kotletai</h3>
+                            <span class="font-display text-lg font-500 text-amber">€5</span>
+                        </div>
+                        <p class="font-body text-sm text-smoke/60 leading-relaxed" data-lt="Namie gaminti mėsos kotletai su jūsų pasirinktu garnyru" data-en="Homemade meat cutlets with your choice of side dish">Namie gaminti mėsos kotletai su jūsų pasirinktu garnyru</p>
+                    </div>
+                </div>
+
+                <!-- Card 3: Fish -->
+                <div class="menu-card glass rounded-2xl overflow-hidden shadow-neon interactive tilt-card">
+                    <div class="img-overlay h-48">
+                        <img src="https://images.unsplash.com/photo-1534604973900-c43ab4c2e0ab?w=400&h=240&fit=crop&crop=center" alt="Kepta žuvis" class="w-full h-full object-cover">
+                        <div class="color-layer"></div>
+                    </div>
+                    <div class="p-5 sm:p-6">
+                        <div class="flex items-baseline justify-between mb-2">
+                            <h3 class="font-display text-xl font-600 text-smoke-light" data-lt="Kepta žuvis" data-en="Fried fish">Kepta žuvis</h3>
+                            <span class="font-display text-lg font-500 text-amber">€6</span>
+                        </div>
+                        <p class="font-body text-sm text-smoke/60 leading-relaxed" data-lt="Šviežia kepta žuvis su bulvių koše ir daržovių salotomis" data-en="Fresh fried fish with mashed potatoes and vegetable salad">Šviežia kepta žuvis su bulvių koše ir daržovių salotomis</p>
+                    </div>
+                </div>
+
+                <!-- Card 4: Cepelinai -->
+                <div class="menu-card glass rounded-2xl overflow-hidden shadow-neon interactive tilt-card">
+                    <div class="img-overlay h-48">
+                        <img src="https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=400&h=240&fit=crop&crop=center" alt="Cepelinai" class="w-full h-full object-cover">
+                        <div class="color-layer"></div>
+                    </div>
+                    <div class="p-5 sm:p-6">
+                        <div class="flex items-baseline justify-between mb-2">
+                            <h3 class="font-display text-xl font-600 text-smoke-light" data-lt="Cepelinai" data-en="Cepelinai (dumplings)">Cepelinai</h3>
+                            <span class="font-display text-lg font-500 text-amber">€5</span>
+                        </div>
+                        <p class="font-body text-sm text-smoke/60 leading-relaxed" data-lt="Didžkukuliai su mėsos įdaru, patiekiami su spirgučiais ir grietine" data-en="Potato dumplings with meat filling, served with cracklings and sour cream">Didžkukuliai su mėsos įdaru, patiekiami su spirgučiais ir grietine</p>
+                    </div>
+                </div>
+
+                <!-- Card 5: Salad -->
+                <div class="menu-card glass rounded-2xl overflow-hidden shadow-neon interactive tilt-card">
+                    <div class="img-overlay h-48">
+                        <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&h=240&fit=crop&crop=center" alt="Šviežios salotos" class="w-full h-full object-cover">
+                        <div class="color-layer"></div>
+                    </div>
+                    <div class="p-5 sm:p-6">
+                        <div class="flex items-baseline justify-between mb-2">
+                            <h3 class="font-display text-xl font-600 text-smoke-light" data-lt="Šviežios salotos" data-en="Fresh salads">Šviežios salotos</h3>
+                            <span class="font-display text-lg font-500 text-amber">€3</span>
+                        </div>
+                        <p class="font-body text-sm text-smoke/60 leading-relaxed" data-lt="Sezoninės daržovių salotos su naminio padažo pasirinkimu" data-en="Seasonal vegetable salads with a choice of homemade dressing">Sezoninės daržovių salotos su naminio padažo pasirinkimu</p>
+                    </div>
+                </div>
+
+                <!-- Card 6: Dessert -->
+                <div class="menu-card glass rounded-2xl overflow-hidden shadow-neon interactive tilt-card">
+                    <div class="img-overlay h-48">
+                        <img src="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=400&h=240&fit=crop&crop=center" alt="Naminis desertas" class="w-full h-full object-cover">
+                        <div class="color-layer"></div>
+                    </div>
+                    <div class="p-5 sm:p-6">
+                        <div class="flex items-baseline justify-between mb-2">
+                            <h3 class="font-display text-xl font-600 text-smoke-light" data-lt="Naminis desertas" data-en="Homemade dessert">Naminis desertas</h3>
+                            <span class="font-display text-lg font-500 text-amber">€2</span>
+                        </div>
+                        <p class="font-body text-sm text-smoke/60 leading-relaxed" data-lt="Kasdien kepamas naminis desertas — pyragėliai, blyneliai ar varškėčiai" data-en="Daily baked homemade dessert — pastries, pancakes or curd cakes">Kasdien kepamas naminis desertas — pyragėliai, blyneliai ar varškėčiai</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CTA under menu -->
+            <div class="text-center mt-12 menu-footer">
+                <p class="font-body text-sm text-smoke/30 mb-2" data-lt="Kainos orientacinės. Tikslų meniu sužinosite atvykę." data-en="Prices are approximate. Check the exact menu on arrival.">Kainos orientacinės. Tikslų meniu sužinosite atvykę.</p>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ═══════════════ LOCATION & HOURS ═══════════════ -->
+    <section id="location" class="py-20 sm:py-28 relative overflow-hidden">
+        <div class="scan-line" id="scan-location"></div>
+        <div class="max-w-6xl mx-auto px-5 sm:px-8">
+            <!-- Section Header -->
+            <div class="text-center mb-14 sm:mb-16">
+                <div class="loc-header"><div class="w-12 h-[3px] bg-gradient-to-r from-neon to-neon-dim rounded mx-auto mb-6"></div></div>
+                <h2 class="loc-header font-display text-3xl sm:text-4xl lg:text-5xl font-700 text-smoke-light leading-[1.1] tracking-[-0.02em] mb-4" data-lt="Kur mus rasti" data-en="Where to find us">Kur mus rasti</h2>
+                <p class="loc-header font-body text-base text-smoke/60 max-w-lg mx-auto leading-[1.7]" data-lt="Laukiame jūsų kiekvieną darbo dieną prekybos centre Taubūčiai" data-en="We welcome you every weekday at the Taubūčiai shopping center">Laukiame jūsų kiekvieną darbo dieną prekybos centre Taubūčiai</p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Address Card -->
+                <div class="loc-card glass rounded-2xl p-7 sm:p-8 text-center shadow-neon">
+                    <div class="w-14 h-14 bg-neon/10 rounded-full flex items-center justify-center mx-auto mb-5">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" class="text-neon">
+                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="currentColor" opacity="0.2"/>
+                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                            <circle cx="12" cy="9" r="2.5" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-xl font-600 text-smoke-light mb-3" data-lt="Adresas" data-en="Address">Adresas</h3>
+                    <p class="font-body text-sm text-smoke leading-relaxed">
+                        Jotvingių g. 15<br>
+                        PC „Taubūčiai"<br>
+                        LT-48124 Kaunas
+                    </p>
+                </div>
+
+                <!-- Hours Card -->
+                <div class="loc-card glass rounded-2xl p-7 sm:p-8 text-center shadow-neon">
+                    <div class="w-14 h-14 bg-neon/10 rounded-full flex items-center justify-center mx-auto mb-5">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" class="text-neon">
+                            <circle cx="12" cy="12" r="10" fill="currentColor" opacity="0.2"/>
+                            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                            <path d="M12 6v6l4 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-xl font-600 text-smoke-light mb-3" data-lt="Darbo laikas" data-en="Working hours">Darbo laikas</h3>
+                    <div class="font-body text-sm text-smoke leading-relaxed">
+                        <p class="mb-1"><span class="font-medium text-smoke-light" data-lt="Pirmadieniai – Penktadieniai" data-en="Monday – Friday">Pirmadieniai – Penktadieniai</span></p>
+                        <p class="text-lg font-display font-500 text-neon mb-3">11:00 – 17:30</p>
+                        <p class="text-smoke/40" data-lt="Šeštadieniais ir sekmadieniais nedirbame" data-en="Closed on weekends">Šeštadieniais ir sekmadieniais nedirbame</p>
+                    </div>
+                </div>
+
+                <!-- Contact Card -->
+                <div class="loc-card glass rounded-2xl p-7 sm:p-8 text-center shadow-neon">
+                    <div class="w-14 h-14 bg-neon/10 rounded-full flex items-center justify-center mx-auto mb-5">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" class="text-neon">
+                            <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="1.5"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-xl font-600 text-smoke-light mb-3" data-lt="Susisiekite" data-en="Contact us">Susisiekite</h3>
+                    <div class="font-body text-sm text-smoke leading-relaxed">
+                        <a href="tel:+37065860050" class="block text-neon font-medium hover:text-amber transition-colors mb-2 interactive">+370 658 60050</a>
+                        <p class="text-smoke/40 text-xs" data-lt="Skambinkite užsakymams" data-en="Call to order">Skambinkite užsakymams</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Google Map Embed -->
+            <div class="loc-map mt-10 sm:mt-12 rounded-2xl overflow-hidden border border-neon/20 shadow-neon">
+                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2294.5!2d23.9547!3d54.8985!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x46e722e0e0e0e0e0%3A0x0!2sJotvingių+g.+15%2C+Kaunas!5e0!3m2!1slt!2slt!4v1" width="100%" height="280" style="border:0; display:block;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" class="w-full h-[200px] sm:h-[280px]"></iframe>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ═══════════════ FOOTER ═══════════════ -->
+    <footer class="relative py-12 sm:py-14">
+        <!-- Neon gradient line -->
+        <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-neon/40 to-transparent"></div>
+
+        <div class="max-w-6xl mx-auto px-5 sm:px-8">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+                <!-- Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 bg-neon/10 rounded-full flex items-center justify-center">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="text-neon/70">
+                            <path d="M12 3C7 3 3 7.5 3 11c0 2.5 1.5 4.5 4 5.5.5 2.5 2.5 4.5 5 4.5s4.5-2 5-4.5c2.5-1 4-3 4-5.5 0-3.5-4-8-9-8z" fill="currentColor"/>
+                        </svg>
+                    </div>
+                    <span class="font-display text-base font-semibold text-smoke/50">Pietų Sala</span>
+                </div>
+
+                <!-- Copyright -->
+                <p class="font-body text-xs text-smoke/20">
+                    &copy; 2026 Pietų Sala. <span data-lt="Visos teisės saugomos." data-en="All rights reserved.">Visos teisės saugomos.</span>
+                </p>
+
+                <!-- Back to top -->
+                <button id="back-to-top" class="btn-ghost border border-white/[0.08] text-smoke/40 hover:text-neon font-body text-xs uppercase tracking-widest px-4 py-2 rounded-full interactive" data-lt="Į viršų" data-en="Back to top">Į viršų</button>
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- ═══════════════ JAVASCRIPT ═══════════════ -->
+    <script>
+        gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+
+        // ── Loading Screen ──
+        const loaderTL = gsap.timeline({
+            onComplete: () => {
+                gsap.to('#loader', {
+                    yPercent: -100,
+                    duration: 0.8,
+                    ease: 'power3.inOut',
+                    onComplete: () => {
+                        document.getElementById('loader').style.display = 'none';
+                        heroEntrance();
+                    }
+                });
+            }
+        });
+        loaderTL.from('#loader-icon', { scale: 0, opacity: 0, duration: 0.6, ease: 'back.out(2)' })
+            .to('.loader-letter', { opacity: 1, y: 0, duration: 0.05, stagger: 0.06, ease: 'power2.out' }, '-=0.2');
+        gsap.set('.loader-letter', { opacity: 0, y: 15 });
+        loaderTL.play();
+
+        // ── Hero Entrance ──
+        function heroEntrance() {
+            const heroTL = gsap.timeline();
+            heroTL
+                .from('.hero-line', { y: 40, opacity: 0, duration: 0.7, stagger: 0.12, ease: 'power3.out' })
+                .from('.hero-word', { y: 60, opacity: 0, rotateX: -40, duration: 0.8, stagger: 0.1, ease: 'power3.out' }, '-=0.5')
+                .from('.hero-image', { clipPath: 'inset(0 100% 0 0)', opacity: 0, duration: 1, ease: 'power3.inOut' }, '-=0.6')
+                .from('.hero-badge', { y: 30, opacity: 0, duration: 0.6, ease: 'back.out(2)' }, '-=0.3');
+        }
+
+        // ── Scroll Progress ──
+        gsap.to('#scroll-progress', {
+            width: '100%',
+            ease: 'none',
+            scrollTrigger: {
+                trigger: document.body,
+                start: 'top top',
+                end: 'bottom bottom',
+                scrub: 0.3
+            }
+        });
+
+        // ── Nav Auto-Hide ──
+        let lastScroll = 0;
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            const curr = window.scrollY;
+            if (curr > lastScroll && curr > 100) {
+                navbar.classList.add('nav-hidden');
+            } else {
+                navbar.classList.remove('nav-hidden');
+            }
+            lastScroll = curr;
+        }, { passive: true });
+
+        // ── About Section Animations ──
+        gsap.from('.about-image', {
+            clipPath: 'inset(0 100% 0 0)',
+            opacity: 0,
+            duration: 1,
+            ease: 'power3.inOut',
+            scrollTrigger: { trigger: '.about-image', start: 'top 80%' }
+        });
+        gsap.from('.about-line', {
+            y: 30,
+            opacity: 0,
+            duration: 0.6,
+            stagger: 0.1,
+            ease: 'power3.out',
+            scrollTrigger: { trigger: '.about-line', start: 'top 80%' }
+        });
+        gsap.from('.about-stat', {
+            y: 20,
+            opacity: 0,
+            duration: 0.5,
+            stagger: 0.1,
+            ease: 'power3.out',
+            scrollTrigger: { trigger: '.about-stat', start: 'top 85%' }
+        });
+
+        // ── Counter Animation ──
+        const counters = document.querySelectorAll('.counter');
+        counters.forEach(counter => {
+            const target = parseInt(counter.dataset.target);
+            const suffix = counter.dataset.suffix || '';
+            ScrollTrigger.create({
+                trigger: counter,
+                start: 'top 85%',
+                once: true,
+                onEnter: () => {
+                    gsap.to(counter, {
+                        duration: 1.5,
+                        ease: 'power2.out',
+                        onUpdate: function() {
+                            counter.textContent = Math.round(this.progress() * target) + suffix;
+                        }
+                    });
+                }
+            });
+        });
+
+        // ── Menu Section Animations ──
+        gsap.from('.menu-header', {
+            y: 30,
+            opacity: 0,
+            duration: 0.6,
+            stagger: 0.1,
+            ease: 'power3.out',
+            scrollTrigger: { trigger: '.menu-header', start: 'top 80%' }
+        });
+        ScrollTrigger.batch('.menu-card', {
+            start: 'top 85%',
+            onEnter: batch => gsap.from(batch, {
+                y: 40,
+                opacity: 0,
+                duration: 0.7,
+                stagger: 0.12,
+                ease: 'power3.out'
+            })
+        });
+        gsap.from('.menu-footer', {
+            y: 20,
+            opacity: 0,
+            duration: 0.5,
+            scrollTrigger: { trigger: '.menu-footer', start: 'top 90%' }
+        });
+
+        // ── Location Section Animations ──
+        gsap.from('.loc-header', {
+            y: 30,
+            opacity: 0,
+            duration: 0.6,
+            stagger: 0.1,
+            ease: 'power3.out',
+            scrollTrigger: { trigger: '.loc-header', start: 'top 80%' }
+        });
+        ScrollTrigger.batch('.loc-card', {
+            start: 'top 85%',
+            onEnter: batch => gsap.from(batch, {
+                y: 30,
+                rotateY: 8,
+                opacity: 0,
+                duration: 0.7,
+                stagger: 0.12,
+                ease: 'power3.out'
+            })
+        });
+        gsap.from('.loc-map', {
+            scale: 0.95,
+            opacity: 0,
+            duration: 0.8,
+            ease: 'power3.out',
+            scrollTrigger: { trigger: '.loc-map', start: 'top 85%' }
+        });
+
+        // ── 3D Tilt Cards ──
+        document.querySelectorAll('.tilt-card').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width - 0.5;
+                const y = (e.clientY - rect.top) / rect.height - 0.5;
+                gsap.to(card, {
+                    rotateY: x * 12,
+                    rotateX: -y * 8,
+                    duration: 0.4,
+                    ease: 'power2.out',
+                    transformPerspective: 800
+                });
+            });
+            card.addEventListener('mouseleave', () => {
+                gsap.to(card, { rotateY: 0, rotateX: 0, duration: 0.6, ease: 'elastic.out(1, 0.5)' });
+            });
+        });
+
+        // ── Cursor Follower ──
+        const cursor = document.getElementById('cursor');
+        if (cursor && window.matchMedia('(pointer: fine)').matches) {
+            const xTo = gsap.quickTo(cursor, 'x', { duration: 0.4, ease: 'power3' });
+            const yTo = gsap.quickTo(cursor, 'y', { duration: 0.4, ease: 'power3' });
+            window.addEventListener('mousemove', e => {
+                xTo(e.clientX - 6);
+                yTo(e.clientY - 6);
+            });
+            document.querySelectorAll('.interactive').forEach(el => {
+                el.addEventListener('mouseenter', () => cursor.classList.add('active'));
+                el.addEventListener('mouseleave', () => cursor.classList.remove('active'));
+            });
+        } else if (cursor) {
+            cursor.style.display = 'none';
+        }
+
+        // ── Magnetic Buttons ──
+        document.querySelectorAll('.magnetic').forEach(btn => {
+            btn.addEventListener('mousemove', e => {
+                const rect = btn.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+                const dx = e.clientX - cx;
+                const dy = e.clientY - cy;
+                gsap.to(btn, { x: dx * 0.3, y: dy * 0.3, duration: 0.3, ease: 'power2.out' });
+            });
+            btn.addEventListener('mouseleave', () => {
+                gsap.to(btn, { x: 0, y: 0, duration: 0.5, ease: 'elastic.out(1, 0.4)' });
+            });
+        });
+
+        // ── Floating Particles ──
+        const particlesContainer = document.getElementById('particles');
+        if (window.matchMedia('(pointer: fine)').matches) {
+            for (let i = 0; i < 25; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                const size = Math.random() * 4 + 2;
+                p.style.width = size + 'px';
+                p.style.height = size + 'px';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.top = Math.random() * 100 + '%';
+                p.style.opacity = Math.random() * 0.5 + 0.1;
+                particlesContainer.appendChild(p);
+                gsap.to(p, {
+                    y: `random(-80, 80)`,
+                    x: `random(-40, 40)`,
+                    duration: `random(4, 8)`,
+                    repeat: -1,
+                    yoyo: true,
+                    ease: 'sine.inOut',
+                    delay: Math.random() * 3
+                });
+            }
+        }
+
+        // ── Mobile Menu ──
+        const menuToggle = document.getElementById('menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        menuToggle.addEventListener('click', () => {
+            const isOpen = mobileMenu.classList.toggle('open');
+            menuToggle.setAttribute('aria-expanded', isOpen);
+        });
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.remove('open');
+                menuToggle.setAttribute('aria-expanded', 'false');
+            });
+        });
+
+        // ── Language Toggle ──
+        let currentLang = 'lt';
+        const langBtns = document.querySelectorAll('.lang-btn');
+        const translatableEls = document.querySelectorAll('[data-lt][data-en]');
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.documentElement.lang = lang;
+            langBtns.forEach(btn => btn.classList.toggle('active-lang', btn.dataset.lang === lang));
+            translatableEls.forEach(el => {
+                const text = el.getAttribute(`data-${lang}`);
+                if (text) el.textContent = text;
+            });
+            // Toggle hero headings
+            document.getElementById('hero-lt').classList.toggle('hidden', lang !== 'lt');
+            document.getElementById('hero-en').classList.toggle('hidden', lang !== 'en');
+        }
+        langBtns.forEach(btn => btn.addEventListener('click', () => setLanguage(btn.dataset.lang)));
+
+        // ── Back to Top ──
+        document.getElementById('back-to-top').addEventListener('click', () => {
+            gsap.to(window, { scrollTo: 0, duration: 1.2, ease: 'power3.inOut' });
+        });
+
+        // ══════════════════════════════════════════
+        // ── SCROLL-DRIVEN BACKGROUND ANIMATIONS ──
+        // ══════════════════════════════════════════
+
+        // ── Parallax Orbs (move at different speeds while scrolling) ──
+        gsap.to('#orb1', {
+            y: -400,
+            x: 100,
+            scrollTrigger: { trigger: 'body', start: 'top top', end: 'bottom bottom', scrub: 1.5 }
+        });
+        gsap.to('#orb2', {
+            y: -600,
+            x: -80,
+            scrollTrigger: { trigger: 'body', start: 'top top', end: 'bottom bottom', scrub: 2 }
+        });
+        gsap.to('#orb3', {
+            y: -800,
+            x: -120,
+            scale: 1.3,
+            scrollTrigger: { trigger: 'body', start: 'top top', end: 'bottom bottom', scrub: 2.5 }
+        });
+        gsap.to('#orb4', {
+            y: -500,
+            x: 60,
+            scale: 0.8,
+            scrollTrigger: { trigger: 'body', start: 'top top', end: 'bottom bottom', scrub: 1.8 }
+        });
+
+        // ── Circuit Trace Draw-On (paths draw as you scroll) ──
+        ['#circuit1', '#circuit2', '#circuit3'].forEach((sel, i) => {
+            const path = document.querySelector(sel);
+            if (!path) return;
+            const length = path.getTotalLength();
+            path.style.strokeDasharray = length;
+            path.style.strokeDashoffset = length;
+            gsap.to(path, {
+                strokeDashoffset: 0,
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: 'body',
+                    start: 'top top',
+                    end: 'bottom bottom',
+                    scrub: 1 + i * 0.5
+                }
+            });
+        });
+        // Circuit dots pulse in as their path segment draws
+        document.querySelectorAll('.circuit-dot').forEach((dot, i) => {
+            gsap.to(dot, {
+                opacity: 1,
+                scale: 1.5,
+                duration: 0.3,
+                scrollTrigger: {
+                    trigger: 'body',
+                    start: () => `${15 + i * 8}% top`,
+                    toggleActions: 'play none none reverse'
+                }
+            });
+        });
+
+        // ── Data Streams (scrolling binary rain columns) ──
+        document.querySelectorAll('.data-stream').forEach((stream, i) => {
+            const inner = document.createElement('div');
+            inner.className = 'data-stream-inner';
+            stream.appendChild(inner);
+            gsap.to(inner, {
+                y: '33.33%',
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: 'body',
+                    start: 'top top',
+                    end: 'bottom bottom',
+                    scrub: 0.8 + i * 0.3
+                }
+            });
+        });
+
+        // ── Hex Grid fade in/out per section ──
+        const hexGrid = document.getElementById('hex-grid');
+        if (hexGrid) {
+            // Show hex grid in menu section
+            gsap.to(hexGrid, {
+                opacity: 0.04,
+                duration: 0.8,
+                scrollTrigger: {
+                    trigger: '#menu',
+                    start: 'top 60%',
+                    end: 'bottom 40%',
+                    toggleActions: 'play reverse play reverse'
+                }
+            });
+        }
+
+        // ── Section Scan Lines (neon line sweeps across when entering sections) ──
+        ['#scan-about', '#scan-menu', '#scan-location'].forEach(sel => {
+            const scanEl = document.querySelector(sel);
+            if (!scanEl) return;
+            const parent = scanEl.parentElement;
+            const tl = gsap.timeline({
+                scrollTrigger: {
+                    trigger: parent,
+                    start: 'top 80%',
+                    once: true
+                }
+            });
+            tl.to(scanEl, { opacity: 1, duration: 0.1 })
+              .to(scanEl, { top: '100%', duration: 0.8, ease: 'power2.inOut' })
+              .to(scanEl, { opacity: 0, duration: 0.3 }, '-=0.2');
+        });
+
+        // ── Hero Grid Parallax (grid bg moves slightly with scroll) ──
+        const heroSection = document.getElementById('hero');
+        if (heroSection) {
+            gsap.to(heroSection, {
+                backgroundPositionY: '80px',
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: heroSection,
+                    start: 'top top',
+                    end: 'bottom top',
+                    scrub: 1
+                }
+            });
+        }
+
+        // ── Ambient Glow Pulse (the menu section ambient glow shifts with scroll) ──
+        const menuSection = document.getElementById('menu');
+        if (menuSection) {
+            const ambientGlow = menuSection.querySelector('.absolute.inset-0');
+            if (ambientGlow) {
+                gsap.to(ambientGlow, {
+                    opacity: 0.5,
+                    scale: 1.1,
+                    scrollTrigger: {
+                        trigger: menuSection,
+                        start: 'top bottom',
+                        end: 'bottom top',
+                        scrub: 2
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>
